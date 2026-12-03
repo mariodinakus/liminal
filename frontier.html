@@ -321,7 +321,7 @@ draw(g,u,t){g.fillStyle='#04060c';g.fillRect(-.8,-.8,1.6,1.6);let r=R(77);for(le
 const FP=f=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f)+'?width=1600';
 L.forEach(l=>{if(!l.img)return;let im=new Image();im.decoding='async';im.onload=()=>{l.im=im;draw()};im.src=FP(l.img)});
 let z=-.62,auto=false,last=0,T=0;const cv=$('diveCanvas');
-L.forEach((l,i)=>{let b=document.createElement('button');b.textContent=l.n;let s=document.createElement('span');s.textContent=fit(l.e);b.append(s);b.onclick=()=>go(l.e,true);$('diveLevels').append(b)});
+window.L_E=L.map(l=>l.e);L.forEach((l,i)=>{let b=document.createElement('button');b.textContent=l.n;let s=document.createElement('span');s.textContent=fit(l.e);b.append(s);b.onclick=()=>go(l.e,true);$('diveLevels').append(b)});
 let anim=null;function go(target,smooth){if(!smooth){z=clamp(target,-9.75,28.6);draw();return}anim={from:z,to:clamp(target,-9.75,28.6),t0:performance.now()}}
 const sm=x=>x*x*(3-2*x);
 function draw(){window.HUMAN3D_ACTIVE=z>-1.2&&z<2.6;let[g,w,h]=surface('diveCanvas');if(!w)return;let S=Math.max(w,h);g.fillStyle='#04060c';g.fillRect(0,0,w,h);
@@ -333,12 +333,12 @@ $('diveTitle').textContent=cur.n;$('diveExp').textContent='Οπτικό πεδί
 let bar=10**(z-1)*2,px=bar/10**z*S;let nice=[1,2,5].flatMap(m=>[...Array(44)].map((_,j)=>m*10**(j-13))).filter(v=>v/10**z*S<w*.3).pop()||bar;$('diveRuler').style.width=(nice/10**z*S)+'px';$('diveRulerTxt').textContent=fit(Math.log10(nice));
 $('diveLevels').querySelectorAll('button').forEach((x,j)=>x.classList.toggle('active',L[j]===cur))}
 function frame(now){let vis=cv.getBoundingClientRect();let on=vis.bottom>0&&vis.top<innerHeight;if(anim){let p=clamp((now-anim.t0)/1400,0,1);z=anim.from+(anim.to-anim.from)*sm(p);if(p>=1)anim=null}if(up&&!anim){z+=.02;if(z>=28.6){z=28.6;up=false;$('diveUp').textContent='🚀 Έξοδος'}}if(auto&&!anim){z-=.0065;if(z<=-9.75){z=-9.75;auto=false;$('divePlay').textContent='▶ Βουτιά'}}if(on&&now-last>33){last=now;T++;draw()}requestAnimationFrame(frame)}
-cv.addEventListener('wheel',e=>{e.preventDefault();anim=null;auto=false;$('divePlay').textContent='▶ Βουτιά';z=clamp(z+e.deltaY*.0018,-9.75,28.6);draw()},{passive:false});
+cv.addEventListener('wheel',e=>{if(window.LABMODE)return;e.preventDefault();anim=null;auto=false;$('divePlay').textContent='▶ Βουτιά';z=clamp(z+e.deltaY*.0018,-9.75,28.6);draw()},{passive:false});
 let pts=new Map(),pd=0;cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;let prev=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){let [p1,p2]=[...pts.values()],d=Math.hypot(p1[0]-p2[0],p1[1]-p2[1]);if(pd)z=clamp(z-Math.log10(d/pd),-9.75,28.6);pd=d}else{z=clamp(z+(e.clientY-prev[1])*.01,-9.75,28.6)}auto=false;anim=null});
 for(let ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>{pts.delete(e.pointerId);pd=0});
 cv.addEventListener('dblclick',()=>{let i=L.findIndex(l=>l.e<z-.05);go(i<0?z:L[i].e,true)});
-$('diveRange').oninput=e=>{auto=false;anim=null;z=Number(e.target.value);draw()};
+window.DIVE={set:v=>{anim=null;auto=false;z=clamp(v,-9.75,28.6);draw()},get:()=>z};$('diveRange').oninput=e=>{auto=false;anim=null;z=Number(e.target.value);draw()};
 $('diveIn').onclick=()=>{let i=L.findIndex(l=>l.e<z-.05);if(i>=0)go(L[i].e,true)};
 $('diveOutB').onclick=()=>{let c=[...L].reverse().find(l=>l.e>z+.05);go(c?c.e:28.6,true)};
 let up=false;$('diveUp').onclick=()=>{up=!up;auto=false;$('diveUp').textContent=up?'❚❚ Παύση':'🚀 Έξοδος'};$('divePlay').onclick=()=>{if(z<=-9.7)z=-.62;auto=!auto;$('divePlay').textContent=auto?'❚❚ Παύση':'▶ Βουτιά'};
@@ -380,4 +380,27 @@ if(mode==='magnet'){g.lineWidth=1.2;for(let i=-9;i<=9;i++){g.strokeStyle='hsla('
 if(mode==='echo'){for(let k=0;k<4;k++){let q=((T*.6+k/4)%1);g.strokeStyle='rgba(180,255,230,'+(1-q)*.8+')';g.lineWidth=2;g.beginPath();g.arc(w/2,h/2,q*Math.max(w,h)*.7,0,Math.PI*2);g.stroke()}}
 if(mode==='uv'){let z=g.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.max(w,h)*.6);z.addColorStop(0,'#c77dff22');z.addColorStop(1,'#3a0ca355');g.fillStyle=z;g.fillRect(0,0,w,h)}
 if(mode==='thermal'){g.fillStyle='#fff';g.font='600 10px Inter';let gr=g.createLinearGradient(20,0,180,0);['#000','#5a1a8c','#e0263a','#ffb000','#fff'].forEach((c,i)=>gr.addColorStop(i/4,c));g.fillStyle=gr;g.fillRect(20,h-70,160,8);g.fillStyle='#fff';g.fillText('ψυχρό',20,h-76);g.textAlign='right';g.fillText('θερμό',180,h-76);g.textAlign='left'}}
-fx()})();</script></body></html>
+fx()})();</script><style>
+html.lab body>header nav a:not([href="/human"]){display:none}
+html.lab main>section:not(#body),html.lab footer,html.lab #body>h2,html.lab #body>.eyebrow,html.lab #body>p{display:none}
+html.lab main{max-width:none;padding:0}html.lab #body{height:1600vh;margin:0;padding:0}
+html.lab #body .stage{position:sticky;top:0;height:100vh;display:block;border:0;border-radius:0;box-shadow:none}
+html.lab #body .visual,html.lab #body .visual canvas{height:100vh!important}
+html.lab #body .side{position:absolute;top:84px;right:20px;width:min(360px,calc(100vw - 40px));max-height:calc(100vh - 110px);overflow:auto;background:#070c16cc;backdrop-filter:blur(14px);border:1px solid #ffffff1a;border-radius:18px;z-index:4}
+html.lab #body .side .control,html.lab #diveIn,html.lab #diveOutB,html.lab #divePlay,html.lab #diveUp{display:none}
+html.lab .visual .caption{top:84px}
+.labhint{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:6;font:600 11px Inter;letter-spacing:.14em;color:#cfe3f5;background:#070c16b0;padding:8px 14px;border-radius:99px;border:1px solid #ffffff22;pointer-events:none;transition:opacity .6s}
+.zbar{position:fixed;left:14px;top:50%;transform:translateY(-50%);height:60vh;width:3px;background:linear-gradient(#ff7ad1,#9aa8ff,#5aa9ff,#7fd6ff,#5fe0a1,#ffd27a);border-radius:3px;z-index:6;opacity:.7}.zbar b{position:absolute;left:-5px;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 0 12px #fff;transform:translateY(-50%)}
+@media(max-width:900px){html.lab #body .side{top:auto;bottom:60px;max-height:38vh}}
+</style>
+<script>(()=>{const nav=document.querySelector('header nav');if(nav){let a=document.createElement('a');a.href='/human';a.textContent='◎ Human lab';nav.prepend(a)}
+if(!/^\/human/.test(location.pathname))return;
+window.LABMODE=true;document.documentElement.classList.add('lab');document.title='LIMINAL — Human lab';document.querySelector('header b').innerHTML='<a href="/">LIMINAL.</a> / HUMAN LAB';
+const TOP=28.6,BOT=-9.75,sec=$('body'),hint=document.createElement('div');hint.className='labhint';hint.textContent='↓ SCROLL ΜΕΣΑ ΣΟΥ · ↑ SCROLL ΕΞΩ ΣΤΟ ΣΥΜΠΑΝ';document.body.append(hint);
+const bar=document.createElement('div');bar.className='zbar';bar.innerHTML='<b></b>';document.body.append(bar);
+const span=()=>sec.offsetHeight-innerHeight,top0=()=>sec.offsetTop;
+const toZ=y=>TOP-(TOP-BOT)*clamp((y-top0())/span(),0,1),toY=z=>top0()+(TOP-z)/(TOP-BOT)*span();
+let lock=false;addEventListener('scroll',()=>{if(lock)return;let z=toZ(scrollY);DIVE.set(z);bar.querySelector('b').style.top=(TOP-z)/(TOP-BOT)*100+'%';hint.style.opacity=Math.abs(z-.45)<.6?1:0},{passive:true});
+document.querySelectorAll('#diveLevels button').forEach((b,i)=>b.onclick=()=>scrollTo({top:toY(L_E[i]),behavior:'smooth'}));
+requestAnimationFrame(()=>{history.scrollRestoration='manual';scrollTo(0,toY(.7));DIVE.set(.7)});
+})();</script></body></html>
