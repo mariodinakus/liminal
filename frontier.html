@@ -233,4 +233,102 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.f
 links.forEach(a=>{let t=document.querySelector(a.getAttribute('href'));t&&io.observe(t)});
 $('play').textContent=running?'❚❚ Παύση':'▶ Εκκίνηση';const po=$('play').onclick;$('play').onclick=()=>{po();$('play').textContent=running?'❚❚ Παύση':'▶ Εκκίνηση'};
 $('step').textContent='⏭ Βήμα';$('reset').textContent='↺ Reset';$('capture').textContent='＋ Καταγραφή';
-})();</script></body></html>
+})();</script><style>
+/* BODY DIVE */
+#body .visual canvas{height:600px;cursor:zoom-in;touch-action:none}
+.dive-hud{position:absolute;left:24px;bottom:22px;right:24px;z-index:2;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;pointer-events:none}
+.dive-ruler{font:600 11px Inter,sans-serif;color:#dfe9f5;letter-spacing:.08em}.dive-ruler div{height:2px;background:#dfe9f5;margin-top:6px;box-shadow:0 0 8px #fff8}
+.dive-inst{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#9fb3c8;text-align:right}
+#diveLevels{display:flex;flex-direction:column;gap:2px;margin-top:16px;border-left:1px solid #243246}
+#diveLevels button{border:0;background:none;text-align:left;border-radius:0 8px 8px 0;padding:6px 12px;display:flex;justify-content:space-between;gap:10px;color:#aab6c6;position:relative}
+#diveLevels button span{color:#5f7389;font-size:11px;font-variant-numeric:tabular-nums}
+#diveLevels button.active{color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,transparent)}
+#diveLevels button.active:before{content:'';position:absolute;left:-1px;top:4px;bottom:4px;width:2px;background:var(--acc);box-shadow:0 0 8px var(--acc)}
+@media(max-width:900px){#body .visual canvas{height:440px}#diveLevels{flex-direction:row;overflow-x:auto;border:0}#diveLevels button{flex:none;border:1px solid #1f2a3a;border-radius:99px}#diveLevels button.active:before{display:none}}
+</style>
+<script>(()=>{
+/* Powers-of-ten dive into a human: each level is drawn in a frame of width 10^e metres, centred on the next level. Schematic, not imagery. */
+const sec=document.createElement('section');sec.id='body';sec.className='section';
+sec.innerHTML=`<span class="eyebrow">01b / Inside a human</span><h2>Βουτιά στον άνθρωπο</h2><p style="max-width:720px">Κοίτα την παλάμη σου και βούτα μέσα: αποτύπωμα, κύτταρα, πυρήνας, DNA, μέχρι ένα άτομο άνθρακα. Ροδέλα ή pinch πάνω στην εικόνα, ή πάτα «Βουτιά».</p>
+<div class="stage"><div class="visual"><canvas id="diveCanvas" aria-label="Συνεχές ζουμ μέσα στο ανθρώπινο σώμα"></canvas><div class="caption"><span class="eyebrow" id="diveExp"></span><b id="diveTitle"></b></div><div class="dive-hud"><div class="dive-ruler"><span id="diveRulerTxt"></span><div id="diveRuler"></div></div><div class="dive-inst" id="diveInst"></div></div></div>
+<div class="side"><span class="tag">Πραγματικές εικόνες + μοντέλα · πραγματικές κλίμακες</span><div class="control"><label for="diveRange">Οπτικό πεδίο<output id="diveOut"></output></label><input id="diveRange" type="range" min="-9.75" max="-0.62" step="0.01" value="-0.62"></div>
+<div class="actions"><button id="diveIn">＋ Ζουμ</button><button id="diveOutB">− Ζουμ</button><button id="divePlay">▶ Βουτιά</button></div>
+<h3 id="diveName"></h3><p id="diveDesc"></p><p class="note" id="diveNote"></p><div id="diveLevels"></div></div></div>`;
+document.querySelector('#frontier').before(sec);
+let nav=document.querySelector('nav a[href="#frontier"]');if(nav){let a=document.createElement('a');a.href='#body';a.textContent='Άνθρωπος';nav.before(a)}
+const TAU=Math.PI*2,R=s=>rng(s);
+const fit=(e)=>{let m=10**e,u=[[1,'m'],[1e-3,'mm'],[1e-6,'µm'],[1e-9,'nm'],[1e-12,'pm']].find(([v])=>m>=v*.999)||[1e-12,'pm'];let v=m/u[0];return(v>=100?v.toFixed(0):v>=10?v.toFixed(0):v.toFixed(1))+' '+u[1]};
+function circ(g,x,y,r,f,s,lw){g.beginPath();g.arc(x,y,r,0,TAU);if(f){g.fillStyle=f;g.fill()}if(s){g.strokeStyle=s;g.lineWidth=lw;g.stroke()}}
+function rg(g,x,y,r,a,b){let z=g.createRadialGradient(x,y,0,x,y,r);z.addColorStop(0,a);z.addColorStop(1,b);return z}
+const L=[
+{e:-.62,n:'Το χέρι σου',img:"Left Hand of a Female Human.png",lic:"CC0",i:'Γυμνό μάτι',d:'Η παλάμη σου. Κάθε χιλιοστό δέρματος έχει περίπου 100.000 κύτταρα. Στόχος: το μαξιλαράκι του δείκτη.',note:'Ζούμαρε προς το κέντρο του κύκλου.',c:'#ffb38a',
+draw(g,u,t){g.fillStyle=rg(g,0,.2,.9,'#1b1410','#070506');g.fillRect(-.8,-.8,1.6,1.6);g.lineCap='round';g.lineJoin='round';
+const skin=(w)=>{let z=g.createLinearGradient(-.4,0,.4,0);z.addColorStop(0,'#b97a5c');z.addColorStop(.45,'#efc1a0');z.addColorStop(1,'#a9694e');return z};
+const F=[[-.21,.62,-.28,.12,.072],[-.07,.6,-.05,.03,.078],[0,.6,0,0,.0],[.07,.6,.09,.02,.074],[.15,.64,.2,.16,.064]];
+g.save();g.shadowColor='#000';g.shadowBlur=40*u;g.shadowOffsetY=12*u;
+const cap=(x0,y0,x1,y1,w)=>{g.strokeStyle=skin(w);g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()};
+cap(-.02,.62,-.02,.03,.082);cap(-.13,.62,-.15,.06,.08);cap(.09,.64,.11,.1,.076);cap(.19,.68,.23,.22,.066);cap(-.2,.75,-.36,.56,.09);cap(-.36,.56,-.42,.4,.08);
+g.fillStyle=skin();g.beginPath();g.moveTo(-.24,.55);g.quadraticCurveTo(-.25,.95,-.05,1);g.quadraticCurveTo(.2,1,.24,.66);g.lineTo(.2,.55);g.closePath();g.fill();g.restore();
+g.strokeStyle='#8a4f3a88';g.lineWidth=.004;[[-.22,.68,.2,.62,.0],[-.22,.76,.22,.73,.03],[-.12,.6,-.2,.95,0]].forEach(([x0,y0,x1,y1])=>{g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo((x0+x1)/2,(y0+y1)/2+.05,x1,y1);g.stroke()});
+for(let [x,y0] of [[-.02,.1],[-.14,.14],[.1,.17],[.21,.28]])for(let k=0;k<2;k++){g.beginPath();g.moveTo(x-.03,y0+k*.15+.08);g.lineTo(x+.03,y0+k*.15+.08);g.stroke()}
+for(let k=0;k<3;k++){let r=.018+k*.016+((t*.0012)%.016);circ(g,-.02,.03,r,null,'rgba(255,210,180,'+(.7-k*.2)+')',2*u)}g.translate(0,0)}},
+{e:-1.9,n:'Δακτυλικό αποτύπωμα',img:"Fingertips macro.jpg",lic:"CC BY 2.0",i:'Μεγεθυντικός φακός',d:'Οι ραβδώσεις του δέρματος, ~0,5 mm η καθεμία. Οι τελείες είναι πόροι ιδρωτοποιών αδένων.',note:'Το μοτίβο σου είναι μοναδικό από την 17η εβδομάδα κύησης.',c:'#ffb38a',
+draw(g,u,t){g.fillStyle=rg(g,0,0,.8,'#e9b393','#9c5f45');g.fillRect(-.8,-.8,1.6,1.6);let r=R(4);for(let k=1;k<34;k++){g.strokeStyle='#8f4f38';g.lineWidth=.011;g.beginPath();for(let j=0;j<=120;j++){let a=Math.PI*(.05+.9*j/120)+Math.PI,q=k*.026;let x=Math.cos(a)*q*1.1,y=Math.sin(a)*q*1.35+q*.55;j?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();for(let j=0;j<k;j++){let a=Math.PI*(1.05+.9*r()),q=k*.026;circ(g,Math.cos(a)*q*1.1,Math.sin(a)*q*1.35+q*.55,.004,'#5b2a1d')}}
+circ(g,0,0,.05,null,'#fff3',2*u)}},
+{e:-3.6,n:'Ιστός',img:"Skin- epidermis and dermis.jpg",lic:"Public domain \u00b7 H&E histology",i:'Μικροσκόπιο χαμηλής μεγέθυνσης',d:'Κύτταρα πακεταρισμένα σαν πλακάκια, το καθένα με τον πυρήνα του.',note:'Χρώματα τύπου χρώσης H&E · ενδεικτικά.',c:'#ff9ec7',
+draw(g,u,t){g.fillStyle='#3b1630';g.fillRect(-.8,-.8,1.6,1.6);let s=.1,r=R(3);for(let j=-9;j<=9;j++)for(let i=-9;i<=9;i++){let x=i*s+(j%2?s/2:0)+(r()-.5)*.02,y=j*s*.87+(r()-.5)*.02;if(Math.abs(x)<.02&&Math.abs(y)<.02){x=0;y=0}g.beginPath();for(let k=0;k<6;k++){let a=k*TAU/6+.5+(r()-.5)*.2,q=s*.52*(.9+r()*.15);g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.closePath();g.fillStyle=x||y?'#d98ab8':'#f0a8d0';g.fill();g.strokeStyle='#6b2552';g.lineWidth=.006;g.stroke();circ(g,x+(r()-.5)*.01,y+(r()-.5)*.01,x||y?.016:.0055,'#4b2a8c')}}},
+{e:-4.4,n:'Κύτταρο',img:"Multicolor fluorescence image of a living HeLa cell.jpg",lic:"CC BY-SA 4.0",i:'Οπτικό / confocal μικροσκόπιο',d:'Ένα ευκαρυωτικό κύτταρο ~20–40 µm: μιτοχόνδρια, ενδοπλασματικό δίκτυο, πυρήνας.',note:'Τα οργανίδια είναι στη σωστή τάξη μεγέθους, όχι σε ακριβή θέση.',c:'#5fe0a1',
+draw(g,u,t){g.fillStyle='#07150f';g.fillRect(-.8,-.8,1.6,1.6);g.fillStyle=rg(g,0,0,.42,'#1d5a44','#0d2a22');g.beginPath();for(let k=0;k<=80;k++){let a=k*TAU/80,q=.4+.015*Math.sin(a*5+t*.05);g.lineTo(Math.cos(a)*q,Math.sin(a)*q)}g.fill();g.strokeStyle='#7ff0c0';g.lineWidth=.008;g.stroke();
+g.strokeStyle='#5fb7a088';g.lineWidth=.004;for(let k=0;k<7;k++){g.beginPath();g.arc(0,0,.07+k*.018,k,k+2.4);g.stroke()}
+let r=R(21);for(let i=0;i<26;i++){let a=r()*TAU,q=.16+r()*.2,x=Math.cos(a)*q,y=Math.sin(a)*q;g.save();g.translate(x,y);g.rotate(r()*3);g.beginPath();g.ellipse(0,0,.035,.014,0,0,TAU);g.fillStyle='#e8885e';g.fill();g.strokeStyle='#ffc39a';g.lineWidth=.003;g.beginPath();for(let k=-3;k<=3;k++){g.moveTo(k*.009,-.01);g.lineTo(k*.009+.004,.01)}g.stroke();g.restore()}
+for(let i=0;i<400;i++){let a=r()*TAU,q=.08+r()*.31;circ(g,Math.cos(a)*q,Math.sin(a)*q,.0025,'#b9ffe455')}
+circ(g,0,0,.05,rg(g,-.01,-.01,.05,'#7a6be0','#2c2370'),'#c3b5ff',.004);circ(g,.015,-.01,.012,'#1d164f')}},
+{e:-5.3,n:'Πυρήνας',img:"HeLa-Tubulin-HSP60-Fibrillarin-DNA.jpg",lic:"CC BY-SA 4.0",i:'Ηλεκτρονικό μικροσκόπιο',d:'~6 µm. Περιέχει περίπου 2 μέτρα DNA, διπλωμένα με ακρίβεια.',note:'Πόροι στο πυρηνικό περίβλημα · πυρηνίσκος δεξιά.',c:'#a99bff',
+draw(g,u,t){g.fillStyle='#0d0a24';g.fillRect(-.8,-.8,1.6,1.6);circ(g,0,0,.46,rg(g,-.1,-.1,.5,'#3c3290','#18123f'),'#c3b5ff',.012);for(let k=0;k<40;k++){let a=k*TAU/40;circ(g,Math.cos(a)*.46,Math.sin(a)*.46,.01,'#0d0a24','#e6deff',.003)}
+circ(g,.17,-.1,.08,'#120c33');let r=R(31);g.strokeStyle='#b6a8ff77';g.lineWidth=.005;for(let i=0;i<60;i++){let x=r()*.7-.35,y=r()*.7-.35;if(Math.hypot(x,y)>.4)continue;g.beginPath();g.moveTo(x,y);for(let k=0;k<6;k++){x+=(r()-.5)*.06;y+=(r()-.5)*.06;g.lineTo(x,y)}g.stroke()}
+g.strokeStyle='#e6deff';g.lineWidth=.008;g.beginPath();for(let k=-20;k<=20;k++){let x=k*.004,y=.02*Math.sin(k*.5);k>-20?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}},
+{e:-6.6,n:'Χρωματίνη',img:"Chromatin nucleofilaments (detail).png",lic:"CC BY-SA 3.0",i:'Κρυο-ηλεκτρονική τομογραφία',d:'Το DNA τυλίγεται γύρω από πρωτεΐνες (ιστόνες) σαν «χάντρες σε σπάγκο»: τα νουκλεοσώματα.',note:'Κάθε χάντρα ~11 nm με ~147 ζεύγη βάσεων.',c:'#ff8ad1',
+draw(g,u,t){g.fillStyle='#14081a';g.fillRect(-.8,-.8,1.6,1.6);let pts=[];for(let k=-60;k<=60;k++){let x=k*.013,y=.18*Math.sin(k*.09)+.05*Math.sin(k*.4);pts.push([x,y])}let o=pts[60];pts=pts.map(([x,y])=>[x-o[0],y-o[1]]);g.strokeStyle='#ff8ad1';g.lineWidth=.006;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();
+pts.forEach(([x,y],i)=>{if(i%8===4)circ(g,x,y+.02,.035,rg(g,x-.01,y+.01,.04,'#ffd0f0','#7b2a6c'),'#ffb3e6',.003)})}},
+{e:-7.6,n:'Διπλή έλικα DNA',i:'Κρυσταλλογραφία ακτίνων Χ',d:'Δύο κλώνοι πλάτους ~2 nm, μία πλήρης στροφή κάθε ~3,4 nm (~10,5 ζεύγη βάσεων).',note:'A–T με κόκκινο/μπλε, G–C με πράσινο/κίτρινο.',c:'#8ad0ff',
+draw(g,u,t){g.fillStyle='#050d18';g.fillRect(-.8,-.8,1.6,1.6);const W=.05,P=.17,ph=t*.03;const cols=[['#ff6b7d','#5aa9ff'],['#5fe0a1','#ffd27a']];
+for(let k=-60;k<=60;k++){let y=k*P/10.5,a=y/P*TAU+ph,x1=Math.sin(a)*W,x2=-x1,z=Math.cos(a);let c=cols[Math.abs(k)%2];g.strokeStyle=c[0];g.lineWidth=.012;g.beginPath();g.moveTo(x1,y);g.lineTo(0,y);g.stroke();g.strokeStyle=c[1];g.beginPath();g.moveTo(0,y);g.lineTo(x2,y);g.stroke()}
+for(let s of[1,-1]){g.strokeStyle=s>0?'#cfe8ff':'#9fc4ff';g.lineWidth=.016;g.beginPath();for(let k=-300;k<=300;k++){let y=k*.0025,a=y/P*TAU+ph;let x=s*Math.sin(a)*W;k>-300?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}}},
+{e:-8.9,n:'Ζεύγος βάσεων (A–T)',i:'Μοντέλο μορίου',d:'Αδενίνη και θυμίνη ενώνονται με δύο δεσμούς υδρογόνου. Το ίδιο γράμμα του κώδικα σε κάθε σου κύτταρο.',note:'Ball-and-stick · C γκρι, N μπλε, O κόκκινο, H λευκό.',c:'#ffd27a',
+draw(g,u,t){g.fillStyle='#0b0b10';g.fillRect(-.8,-.8,1.6,1.6);const A=[[0,0,'C'],[-.09,-.05,'N'],[-.09,.06,'C'],[-.17,.11,'N'],[-.2,-.1,'C'],[-.28,-.04,'N'],[-.27,.07,'C'],[.08,-.06,'N'],[.18,-.03,'H'],[-.18,-.2,'H'],[.06,.08,'C'],[.16,.12,'O']],B=[[.33,-.02,'N'],[.42,-.08,'C'],[.42,.07,'C'],[.52,.02,'C'],[.36,.17,'O'],[.36,-.18,'O'],[.6,-.05,'C']];
+const all=A.concat(B),col={C:'#8a96a8',N:'#5aa9ff',O:'#ff6b7d',H:'#eef3f8'},rad={C:.035,N:.034,O:.034,H:.02};
+g.strokeStyle='#cbd5e1aa';g.lineWidth=.012;for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){let d=Math.hypot(all[i][0]-all[j][0],all[i][1]-all[j][1]);if(d<.13)line(g,all[i][0],all[i][1],all[j][0],all[j][1],'#cbd5e1aa')}
+g.setLineDash([.012,.012]);g.strokeStyle='#ffd27a';g.lineWidth=.006;g.beginPath();g.moveTo(.18,-.03);g.lineTo(.33,-.02);g.moveTo(.16,.12);g.lineTo(.36,.17);g.stroke();g.setLineDash([]);
+for(let [x,y,e] of all)circ(g,x,y,rad[e],rg(g,x-rad[e]*.3,y-rad[e]*.3,rad[e],'#fff',col[e]));
+g.font='600 .022px Inter';g.fillStyle='#ffd27a';g.fillText('δεσμοί υδρογόνου',.2,.22)}},
+{e:-9.75,n:'Άτομο άνθρακα',i:'Μικροσκόπιο σάρωσης σήραγγας (STM)',d:'~0,15 nm. Σχεδόν όλη η μάζα σε έναν πυρήνα 100.000 φορές μικρότερο. Τα ηλεκτρόνια είναι σύννεφο πιθανότητας, όχι τροχιές.',note:'Εδώ τελειώνει η «εικόνα»: πιο κάτω, κουάρκ και κβαντικά πεδία.',c:'#ffd27a',
+draw(g,u,t){g.fillStyle='#04060c';g.fillRect(-.8,-.8,1.6,1.6);let r=R(77);for(let i=0;i<2200;i++){let a=r()*TAU,q=Math.abs((r()+r()+r())/3-.5)*.9*(i%3?1:.45);circ(g,Math.cos(a)*q,Math.sin(a)*q*(i%3?.85:1),.004,i%3?'#7fb8ff40':'#c3a6ff55')}g.globalCompositeOperation='screen';circ(g,0,0,.03,rg(g,0,0,.03,'#fff3d6','#ff9b5600'));g.globalCompositeOperation='source-over';circ(g,0,0,.004,'#fff')}}];
+const FP=f=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f)+'?width=1600';
+L.forEach(l=>{if(!l.img)return;let im=new Image();im.decoding='async';im.onload=()=>{l.im=im;draw()};im.src=FP(l.img)});
+let z=-.62,auto=false,last=0,T=0;const cv=$('diveCanvas');
+L.forEach((l,i)=>{let b=document.createElement('button');b.textContent=l.n;let s=document.createElement('span');s.textContent=fit(l.e);b.append(s);b.onclick=()=>go(l.e,true);$('diveLevels').append(b)});
+let anim=null;function go(target,smooth){if(!smooth){z=clamp(target,-9.75,-.62);draw();return}anim={from:z,to:clamp(target,-9.75,-.62),t0:performance.now()}}
+const sm=x=>x*x*(3-2*x);
+function draw(){let[g,w,h]=surface('diveCanvas');if(!w)return;let S=Math.max(w,h);g.fillStyle='#04060c';g.fillRect(0,0,w,h);
+let i=0;while(i<L.length-1&&L[i+1].e>=z)i++;let a=L[i],b=L[i+1],f=b?clamp((a.e-z)/(a.e-b.e),0,1):0;
+const lay=(l,alpha)=>{if(alpha<=.01)return;let k=10**(l.e-z);if(k>60)return;g.save();g.globalAlpha=alpha;g.translate(w/2,h/2);g.scale(k*S,k*S);if(l.im){let iw=l.im.naturalWidth,ih=l.im.naturalHeight,c=Math.max(1/iw,1/ih);g.drawImage(l.im,-iw*c/2,-ih*c/2,iw*c,ih*c);let v=g.createRadialGradient(0,0,.2,0,0,.72);v.addColorStop(0,'#0000');v.addColorStop(1,'#000c');g.fillStyle=v;g.fillRect(-.5,-.5,1,1)}else l.draw(g,1/(k*S),T);if(alpha<1&&k<.9){g.strokeStyle=l.c;g.lineWidth=2/(k*S);g.shadowColor=l.c;g.shadowBlur=18;g.strokeRect(-.5,-.5,1,1)}g.restore()};
+lay(a,1);if(b){let fa=sm(clamp((f-.55)/.45,0,1));lay(b,fa)}
+let cur=b&&f>.75?b:a;document.documentElement.style.setProperty('--acc',cur.c);
+$('diveTitle').textContent=cur.n;$('diveExp').textContent='Οπτικό πεδίο ≈ '+fit(z)+' · 10^'+z.toFixed(1)+' m';$('diveName').textContent=cur.n;$('diveDesc').textContent=cur.d;$('diveNote').textContent=cur.note+(cur.img&&cur.im?' · Εικόνα: Wikimedia Commons, «'+cur.img+'» ('+cur.lic+')':'');$('diveInst').textContent='Όργανο: '+cur.i;$('diveOut').textContent=fit(z);$('diveRange').value=z;
+let bar=10**(z-1)*2,px=bar/10**z*S;let nice=[1,2,5].flatMap(m=>[...Array(14)].map((_,j)=>m*10**(j-13))).filter(v=>v/10**z*S<w*.3).pop()||bar;$('diveRuler').style.width=(nice/10**z*S)+'px';$('diveRulerTxt').textContent=fit(Math.log10(nice));
+$('diveLevels').querySelectorAll('button').forEach((x,j)=>x.classList.toggle('active',L[j]===cur))}
+function frame(now){let vis=cv.getBoundingClientRect();let on=vis.bottom>0&&vis.top<innerHeight;if(anim){let p=clamp((now-anim.t0)/1400,0,1);z=anim.from+(anim.to-anim.from)*sm(p);if(p>=1)anim=null}if(auto&&!anim){z-=.0065;if(z<=-9.75){z=-9.75;auto=false;$('divePlay').textContent='▶ Βουτιά'}}if(on&&now-last>33){last=now;T++;draw()}requestAnimationFrame(frame)}
+cv.addEventListener('wheel',e=>{e.preventDefault();anim=null;auto=false;$('divePlay').textContent='▶ Βουτιά';z=clamp(z+e.deltaY*.0018,-9.75,-.62);draw()},{passive:false});
+let pts=new Map(),pd=0;cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;let prev=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){let [p1,p2]=[...pts.values()],d=Math.hypot(p1[0]-p2[0],p1[1]-p2[1]);if(pd)z=clamp(z-Math.log10(d/pd),-9.75,-.62);pd=d}else{z=clamp(z+(e.clientY-prev[1])*.01,-9.75,-.62)}auto=false;anim=null});
+for(let ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>{pts.delete(e.pointerId);pd=0});
+cv.addEventListener('dblclick',()=>{let i=L.findIndex(l=>l.e<z-.05);go(i<0?-.62:L[i].e,true)});
+$('diveRange').oninput=e=>{auto=false;anim=null;z=Number(e.target.value);draw()};
+$('diveIn').onclick=()=>{let i=L.findIndex(l=>l.e<z-.05);if(i>=0)go(L[i].e,true)};
+$('diveOutB').onclick=()=>{let c=[...L].reverse().find(l=>l.e>z+.05);go(c?c.e:-.62,true)};
+$('divePlay').onclick=()=>{if(z<=-9.7)z=-.62;auto=!auto;$('divePlay').textContent=auto?'❚❚ Παύση':'▶ Βουτιά'};
+addEventListener('resize',draw);draw();requestAnimationFrame(frame);
+/* keep frontier accent when that section is active */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.target.id==='frontier'&&e.isIntersecting)render()}),{threshold:.3});io.observe($('frontier'));
+})();</script>
+</body></html>
