@@ -147,7 +147,10 @@ function axes(g,w,h,L,xl,yl){g.font='10px Inter,sans-serif';g.fillStyle='#7f93aa
 function band(g,x0,x1,h,L,c,txt){g.fillStyle=c+'1c';g.fillRect(x0,14,x1-x0,h-L.b-14);if(txt){g.fillStyle=c;g.font='600 9px Inter,sans-serif';g.textAlign='center';g.fillText(txt,(x0+x1)/2,26)}}
 function marker(g,x,y,c){g.strokeStyle='#ffffff55';g.setLineDash([3,4]);g.beginPath();g.moveTo(x,14);g.lineTo(x,y);g.stroke();g.setLineDash([]);glow(g,x,y,12,c,.9);dot(g,x,y,3,'#fff')}
 function curve(g,f,x0,x1,X,Y,c){g.strokeStyle=c;g.lineWidth=2;g.beginPath();for(let i=0;i<=160;i++){let v=x0+(x1-x0)*i/160,px=X(v),py=Y(f(v));i?g.lineTo(px,py):g.moveTo(px,py)}g.stroke()}
-function chart(){let c=$('chart');c.classList.toggle('hidden',lab===7);if(![0,1,2].includes(lab))return;let[g,w,h]=surface('chart');g.clearRect(0,0,w,h);let L={l:6,b:16},W=w-L.l-6,H=h-L.b-16;
+function chart(){let c=$('chart');c.classList.toggle('hidden',lab===7);if(![0,1,2,3,4].includes(lab))return;let[g,w,h]=surface('chart');g.clearRect(0,0,w,h);let L={l:6,b:16},W=w-L.l-6,H=h-L.b-16;
+
+if(lab===3){let X=r=>L.l+r/10*W,vmax=Math.max(...Array.from({length:50},(_,i)=>vel(.2+i*.2,true)),1),Y=v=>14+H-v/vmax*H*.92;axes(g,w,h,L,'ακτίνα r','ταχύτητα περιστροφής v');band(g,X(0),X(2),h,L,OK,'ΟΡΑΤΟΣ ΔΙΣΚΟΣ');band(g,X(2),X(10),h,L,EDGE,'ΑΟΡΑΤΗ ΜΑΖΑ;');curve(g,r=>vel(r,false),.05,10,X,Y,'#8eb7ec');curve(g,r=>vel(r,true),.05,10,X,Y,'#f2c46d');g.font='600 9px Inter';g.textAlign='right';g.fillStyle='#8eb7ec';g.fillText('μόνο ορατή ύλη',w-8,Y(vel(9.5,false))+12);g.fillStyle='#f2c46d';g.fillText('με άλω',w-8,Y(vel(9.5,true))-6);marker(g,X(6),Y(vel(6,true)),state()[1])}
+if(lab===4){let wq=p[1],X=v=>L.l+(v+1)/3*W,F=v=>-3*(1+wq)*v,lo=-3*.5*2,hi=3*.5*2,Y=f=>14+(hi-f)/(hi-lo)*H;axes(g,w,h,L,'log₁₀ a  (σήμερα = 0)','log₁₀ ρ_DE / ρ₀');band(g,X(-1),X(0),h,L,OK,'ΠΑΡΕΛΘΟΝ');band(g,X(0),X(2),h,L,wq<-1.02?UNK:EDGE,wq<-1.02?'BIG RIP':wq>-.98?'ΑΡΑΙΩΣΗ':'ΣΤΑΘΕΡΗ Λ');g.strokeStyle='#ffffff40';g.setLineDash([4,4]);g.beginPath();g.moveTo(X(-1),Y(0));g.lineTo(X(2),Y(0));g.stroke();g.setLineDash([]);curve(g,v=>clamp(F(v),lo,hi),-1,2,X,Y,'#c59bff');let la=clamp(Math.log10(a||1),-1,2);marker(g,X(la),Y(clamp(F(la),lo,hi)),state()[1])}
 if(lab===0){// log10 length, -36..0 : what we have probed
 let X=v=>L.l+(v+36)/36*W;axes(g,w,h,L,'log₁₀ μήκος (m)','ΠΟΥ ΕΧΟΥΜΕ ΚΟΙΤΑΞΕΙ');band(g,X(-36),X(-34),h,L,UNK,'');band(g,X(-34),X(-19),h,L,EDGE,'«ΕΡΗΜΟΣ» · 15 τάξεις');band(g,X(-19),X(0),h,L,OK,'LHC & κάτω');
 [[-19,'LHC'],[-15,'πρωτόνιο'],[-10,'άτομο'],[-35,'ℓₚ']].forEach(([v,n])=>{let x=X(v),y=h-L.b-14;dot(g,x,y,2.5,'#cfe3f5');g.fillStyle='#b7c7d8';g.font='9px Inter';g.textAlign='center';g.fillText(n,x,y-7)});
@@ -161,4 +164,31 @@ if(lab===0||lab===7)$('metric').textContent=lab===0?'ℓₚ ≈ 1,6×10⁻³⁵ 
 render();
 })();
 </script>
-</body></html>
+<style>
+/* PALETTE 4.0 — per-frontier accents, cleaner tabs */
+:root{--bg:#05070b;--acc:#7fd6ff;--acc2:#7fd6ff33}
+body{background:radial-gradient(ellipse 60% 40% at 80% -5%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 70%),radial-gradient(ellipse 50% 40% at 0% 30%,#1b1440,transparent 70%),#05070b;transition:background .6s}
+.eyebrow,.tag,.control output,.metric{color:var(--acc)!important}.tag{background:color-mix(in srgb,var(--acc) 12%,#0b1220);border-color:color-mix(in srgb,var(--acc) 45%,transparent)}
+input[type=range]{accent-color:var(--acc)}.hero .hero-cta{background:var(--acc)}
+.stage{border-color:color-mix(in srgb,var(--acc) 35%,#232d3d);box-shadow:0 30px 90px #000a,0 0 60px var(--acc2)}
+.side{background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 9%,#111826),#0a0e16)}
+.actions button,.view-tools button,select{border-radius:99px}
+.actions button:hover,.view-tools button:hover{border-color:var(--acc);color:var(--acc)}
+#tabs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;margin:18px 0 14px;scrollbar-width:thin}
+#tabs button{flex:1 0 150px;min-height:96px;scroll-snap-align:start;border-radius:14px;border:1px solid #1e2838;background:#0a101b;transition:transform .2s,border-color .2s,box-shadow .2s;padding:12px 14px}
+#tabs button:hover{transform:translateY(-2px);border-color:var(--c);color:inherit}
+#tabs button canvas{opacity:.55;transition:opacity .3s}#tabs button:hover canvas,#tabs button.active canvas{opacity:.95}
+#tabs button:before{content:'';position:absolute;left:14px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+#tabs button.active{border-color:var(--c);color:#fff;box-shadow:0 0 0 1px var(--c),0 10px 30px color-mix(in srgb,var(--c) 30%,transparent)}
+#tabs button.active:after{background:linear-gradient(0deg,#060a12 6%,#060a1277 45%,transparent)}
+#tabs small{font-weight:500}
+.card{border-top:2px solid var(--acc)}.card a{color:var(--acc)}
+.chart{border-color:color-mix(in srgb,var(--acc) 25%,#1f2a3a)!important}
+</style>
+<script>(()=>{const C=['#9aa8ff','#ffb36b','#ff8a5c','#6fb6ff','#c59bff','#5fe0a1','#ff7ad1','#ffd27a'];
+document.querySelectorAll('#tabs button').forEach((b,i)=>b.style.setProperty('--c',C[i]));
+const r0=render;render=function(){r0();document.documentElement.style.setProperty('--acc',C[lab]);document.documentElement.style.setProperty('--acc2',C[lab]+'26')};
+const s0=selectLab;selectLab=function(i){s0(i);let b=document.querySelectorAll('#tabs button')[i];b&&b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})};
+document.querySelectorAll('#tabs button').forEach((b,i)=>b.onclick=()=>selectLab(i));
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if(e.key==='ArrowRight'&&e.altKey)selectLab((lab+1)%8);if(e.key==='ArrowLeft'&&e.altKey)selectLab((lab+7)%8)});
+render()})();</script></body></html>
