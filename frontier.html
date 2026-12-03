@@ -394,7 +394,7 @@ html.lab .visual .caption{top:84px}
 @media(max-width:900px){html.lab #body .side{top:auto;bottom:60px;max-height:38vh}}
 </style>
 <script>(()=>{const nav=document.querySelector('header nav');if(nav){let a=document.createElement('a');a.href='/human';a.textContent='◎ Human lab';nav.prepend(a)}
-if(!/^\/human/.test(location.pathname))return;
+if(!/^\/human/.test(location.pathname)&&!new URLSearchParams(location.search).has('human'))return;
 window.LABMODE=true;document.documentElement.classList.add('lab');document.title='LIMINAL — Human lab';document.querySelector('header b').innerHTML='<a href="/">LIMINAL.</a> / HUMAN LAB';
 const TOP=28.6,BOT=-9.75,sec=$('body'),hint=document.createElement('div');hint.className='labhint';hint.textContent='↓ SCROLL ΜΕΣΑ ΣΟΥ · ↑ SCROLL ΕΞΩ ΣΤΟ ΣΥΜΠΑΝ';document.body.append(hint);
 const bar=document.createElement('div');bar.className='zbar';bar.innerHTML='<b></b>';document.body.append(bar);
