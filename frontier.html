@@ -271,7 +271,7 @@ draw(g,u,t){g.fillStyle='#04020a';g.fillRect(-.8,-.8,1.6,1.6);let r=R(8);for(let
 draw(g,u,t){g.fillStyle='#03050a';g.fillRect(-.8,-.8,1.6,1.6);const AU=1/(1e13/1.496e11),sun=[-AU,0];glow(g,...sun,.03,'#ffd27a',.9);[[.39,'#bbb'],[.72,'#e8c27a'],[1,'#5aa9ff'],[1.52,'#ff7a5a'],[5.2,'#e0b080'],[9.5,'#e8d6a0'],[19.2,'#9fe3ff'],[30,'#6f8cff']].forEach(([a,c],i)=>{circ(g,...sun,a*AU,null,'#ffffff22',1*u);let ang=i===2?0:t*.002/Math.sqrt(a)+i;dot(g,sun[0]+Math.cos(ang)*a*AU,Math.sin(ang)*a*AU,Math.max(2.5*u,.003),c)});circ(g,0,0,.006,null,'#5aa9ff',1.5*u)}},
 {e:7.4,n:'Γη',img:'The Earth seen from Apollo 17.jpg',lic:'Public domain · NASA',i:'Φωτογραφία από Apollo 17',d:'Διάμετρος 12.742 km. Όλη η ανθρώπινη ιστορία έχει συμβεί εδώ.',note:'«Blue Marble», 1972.',c:'#5aa9ff'},
 {e:3.4,n:'Θεσσαλονίκη',img:'Aerial night view of the White Tower of Thessaloniki 06.jpg',lic:'CC BY-SA 4.0',i:'Drone',d:'Η πόλη σου από ψηλά, γύρω στο ~1 km πλάτος πεδίου.',note:'Λευκός Πύργος, νυχτερινή λήψη.',c:'#ffb36b'},
-{e:.45,n:'Εσύ',i:'Γυμνό μάτι',d:'~1,7 m. Περίπου 37 τρισεκατομμύρια κύτταρα και ~7×10²⁷ άτομα.',note:'Στο κέντρο: το χέρι σου.',c:'#7fd6ff',
+{e:.45,n:'Εσύ',three:true,i:'Γυμνό μάτι · 3D μοντέλο',d:'~1,7 m. Περίπου 37 τρισεκατομμύρια κύτταρα και ~7×10²⁷ άτομα.',note:'Στο κέντρο: το χέρι σου.',c:'#7fd6ff',
 draw(g,u,t){g.fillStyle=rg(g,0,0,.7,'#0e1a2c','#03050a');g.fillRect(-.8,-.8,1.6,1.6);g.lineCap='round';g.save();g.translate(.14,.25);let col=g.createLinearGradient(0,-.9,0,.3);col.addColorStop(0,'#9fd8ff');col.addColorStop(1,'#3a6f9c');g.strokeStyle=col;g.fillStyle=col;g.shadowColor='#7fd6ff';g.shadowBlur=24*u;
 circ(g,0,-.7,.06,col);g.beginPath();g.ellipse(0,-.48,.09,.17,0,0,TAU);g.fill();const l=(a,b,c,d,w)=>{g.lineWidth=w;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()};l(-.04,-.33,-.07,.05,.06);l(.04,-.33,.07,.05,.06);l(.07,-.58,.15,-.38,.045);l(.15,-.38,.17,-.2,.04);l(-.07,-.58,-.12,-.4,.045);l(-.12,-.4,-.14,-.25,.04);g.restore();for(let k=0;k<3;k++)circ(g,0,0,.015+k*.015,null,'rgba(127,214,255,'+(.7-k*.2)+')',1.5*u)}},
 ];
@@ -324,9 +324,9 @@ let z=-.62,auto=false,last=0,T=0;const cv=$('diveCanvas');
 L.forEach((l,i)=>{let b=document.createElement('button');b.textContent=l.n;let s=document.createElement('span');s.textContent=fit(l.e);b.append(s);b.onclick=()=>go(l.e,true);$('diveLevels').append(b)});
 let anim=null;function go(target,smooth){if(!smooth){z=clamp(target,-9.75,28.6);draw();return}anim={from:z,to:clamp(target,-9.75,28.6),t0:performance.now()}}
 const sm=x=>x*x*(3-2*x);
-function draw(){let[g,w,h]=surface('diveCanvas');if(!w)return;let S=Math.max(w,h);g.fillStyle='#04060c';g.fillRect(0,0,w,h);
+function draw(){window.HUMAN3D_ACTIVE=z>-1.2&&z<2.6;let[g,w,h]=surface('diveCanvas');if(!w)return;let S=Math.max(w,h);g.fillStyle='#04060c';g.fillRect(0,0,w,h);
 let i=0;while(i<L.length-1&&L[i+1].e>=z)i++;let a=L[i],b=L[i+1],f=b?clamp((a.e-z)/(a.e-b.e),0,1):0;
-const lay=(l,alpha)=>{if(alpha<=.01)return;let k=10**(l.e-z);if(k>60)return;g.save();g.globalAlpha=alpha;g.translate(w/2,h/2);g.scale(k*S,k*S);if(l.im){let iw=l.im.naturalWidth,ih=l.im.naturalHeight,c=(l.fit==='contain'?Math.min:Math.max)(1/iw,1/ih)*(l.fit==='contain'?Math.min(w,h)/S*.96:1);if(l.fit==='contain'){g.fillStyle='#f3f1ee';g.fillRect(-.5,-.5,1,1)}g.drawImage(l.im,-iw*c/2,-ih*c/2,iw*c,ih*c);let v=g.createRadialGradient(0,0,.2,0,0,.72);v.addColorStop(0,'#0000');v.addColorStop(1,'#000c');g.fillStyle=v;g.fillRect(-.5,-.5,1,1)}else (l.draw||GEN(l.c))(g,1/(k*S),T);if(alpha<1&&k<.9){g.strokeStyle=l.c;g.lineWidth=2/(k*S);g.shadowColor=l.c;g.shadowBlur=18;g.strokeRect(-.5,-.5,1,1)}g.restore()};
+const lay=(l,alpha)=>{if(alpha<=.01)return;let k=10**(l.e-z);if(k>60)return;g.save();g.globalAlpha=alpha;g.translate(w/2,h/2);g.scale(k*S,k*S);if(l.three&&window.HUMAN3D){g.fillStyle=rg(g,0,0,.7,'#0f2034','#03050a');g.fillRect(-.5,-.5,1,1);glow(g,0,.05,.35,'#7fd6ff',.25);g.drawImage(window.HUMAN3D,-.36,-.42,.72,.72);for(let q=0;q<3;q++)circ(g,0,0,.012+q*.012,null,'rgba(127,214,255,'+(.7-q*.2)+')',1.5/(k*S))}else if(l.im){let iw=l.im.naturalWidth,ih=l.im.naturalHeight,c=(l.fit==='contain'?Math.min:Math.max)(1/iw,1/ih)*(l.fit==='contain'?Math.min(w,h)/S*.96:1);if(l.fit==='contain'){g.fillStyle='#f3f1ee';g.fillRect(-.5,-.5,1,1)}g.drawImage(l.im,-iw*c/2,-ih*c/2,iw*c,ih*c);let v=g.createRadialGradient(0,0,.2,0,0,.72);v.addColorStop(0,'#0000');v.addColorStop(1,'#000c');g.fillStyle=v;g.fillRect(-.5,-.5,1,1)}else (l.draw||GEN(l.c))(g,1/(k*S),T);if(alpha<1&&k<.9){g.strokeStyle=l.c;g.lineWidth=2/(k*S);g.shadowColor=l.c;g.shadowBlur=18;g.strokeRect(-.5,-.5,1,1)}g.restore()};
 lay(a,1);if(b){let fa=sm(clamp((f-.55)/.45,0,1));lay(b,fa)}
 let cur=b&&f>.75?b:a;document.documentElement.style.setProperty('--acc',cur.c);
 $('diveTitle').textContent=cur.n;$('diveExp').textContent='Οπτικό πεδίο ≈ '+fit(z)+' · 10^'+z.toFixed(1)+' m';$('diveName').textContent=cur.n;$('diveDesc').textContent=cur.d;$('diveNote').textContent=cur.note+(cur.img&&cur.im?' · Εικόνα: Wikimedia Commons, «'+cur.img+'» ('+cur.lic+')':'');$('diveInst').textContent='Όργανο: '+cur.i;$('diveOut').textContent=fit(z);$('diveRange').value=z;
@@ -346,4 +346,17 @@ addEventListener('resize',draw);draw();requestAnimationFrame(frame);
 /* keep frontier accent when that section is active */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.target.id==='frontier'&&e.isIntersecting)render()}),{threshold:.3});io.observe($('frontier'));
 })();</script>
-</body></html>
+<script type="module">
+/* 3D human (three.js Xbot, MIT examples asset) rendered offscreen and composited into the dive canvas */
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+const N=1024,cv=document.createElement('canvas');cv.width=cv.height=N;
+const r=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true,preserveDrawingBuffer:true});r.setSize(N,N,false);r.outputColorSpace=THREE.SRGBColorSpace;
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,.1,50);cam.position.set(0,1,6.2);cam.lookAt(0,.95,0);
+sc.add(new THREE.HemisphereLight('#bfe6ff','#1a1030',1.4));const k=new THREE.DirectionalLight('#ffffff',2.2);k.position.set(2,4,3);sc.add(k);const rim=new THREE.DirectionalLight('#7fd6ff',3);rim.position.set(-3,2,-3);sc.add(rim);
+const grid=new THREE.PolarGridHelper(1.2,16,6,64,'#3b6f9c','#1c3550');sc.add(grid);
+let model,mixer,clock=new THREE.Clock(),yaw=0;
+new GLTFLoader().load('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/Xbot.glb',g=>{model=g.scene;model.traverse(o=>{if(o.isMesh){o.material=new THREE.MeshPhysicalMaterial({color:'#9fd8ff',metalness:.1,roughness:.35,transmission:.0,clearcoat:1,emissive:'#123a5c',emissiveIntensity:.6});o.castShadow=true}});
+const wire=g.scene.clone();sc.add(model);mixer=new THREE.AnimationMixer(model);let idle=g.animations.find(a=>/idle/i.test(a.name))||g.animations[0];idle&&mixer.clipAction(idle).play();window.HUMAN3D=cv});
+function loop(){requestAnimationFrame(loop);if(!model||!window.HUMAN3D_ACTIVE)return;let d=clock.getDelta();mixer&&mixer.update(d);yaw+=d*.35;model.rotation.y=yaw;r.render(sc,cam)}loop();
+</script></body></html>
