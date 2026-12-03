@@ -191,4 +191,46 @@ const r0=render;render=function(){r0();document.documentElement.style.setPropert
 const s0=selectLab;selectLab=function(i){s0(i);let b=document.querySelectorAll('#tabs button')[i];b&&b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})};
 document.querySelectorAll('#tabs button').forEach((b,i)=>b.onclick=()=>selectLab(i));
 document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if(e.key==='ArrowRight'&&e.altKey)selectLab((lab+1)%8);if(e.key==='ArrowLeft'&&e.altKey)selectLab((lab+7)%8)});
-render()})();</script></body></html>
+render()})();</script><style>
+/* UI 5.0 — toolbar, scale ladder, mobile polish */
+#frontier>.actions{display:inline-flex;gap:0;flex-wrap:wrap;padding:4px;border:1px solid #1f2a3a;border-radius:99px;background:#0a101bcc;backdrop-filter:blur(10px)}
+#frontier>.actions button{border:0;background:transparent;border-radius:99px;padding:8px 14px;font-size:13px;color:#c9d3e0}
+#frontier>.actions button:hover{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+#frontier>.actions #play{background:var(--acc);color:#071018;font-weight:600}
+#frontier>.actions #capture{border-left:1px solid #1f2a3a;border-radius:0 99px 99px 0}
+.scale-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.scale-list button{border-radius:99px;padding:7px 12px;font-size:12px;background:#0a101b;border-color:#1f2a3a;color:#aab6c6}
+.scale-list button.active{background:var(--acc);border-color:var(--acc);color:#071018;font-weight:600}
+#scale .side .scale-list{flex-direction:column;flex-wrap:nowrap;gap:2px;margin:18px 0 0;border-left:1px solid #243246;padding-left:0}
+#scale .side .scale-list button{border:0;background:none;text-align:left;border-radius:0 8px 8px 0;padding:6px 12px;position:relative;display:flex;justify-content:space-between;gap:10px}
+#scale .side .scale-list button span{font-variant-numeric:tabular-nums;color:#5f7389;font-size:11px}
+#scale .side .scale-list button.active{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
+#scale .side .scale-list button.active:before{content:'';position:absolute;left:-1px;top:4px;bottom:4px;width:2px;background:var(--acc);box-shadow:0 0 8px var(--acc)}
+#scale .side .scale-list button.active span{color:var(--acc)}
+#scale .side .actions button{border-radius:99px;padding:8px 13px}
+nav a{color:#9fb0c3;padding:6px 10px;border-radius:99px;transition:.2s}nav a:hover,nav a.on{color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);text-decoration:none}
+#notes .actions{margin-bottom:12px}
+@media(max-width:900px){.stage{grid-template-columns:1fr}.visual canvas{height:380px}
+ #scale .side .scale-list{flex-direction:row;overflow-x:auto;border:0}
+ #scale .side .scale-list button{flex:none;border:1px solid #1f2a3a;border-radius:99px}
+ #scale .side .scale-list button.active:before{display:none}
+ .zone{position:static;margin:0 0 0 0;max-width:none;display:inline-flex;font-size:10px;padding:5px 10px}
+ .visual .caption .zone{margin-top:10px}
+ #frontier>.actions{display:flex;border-radius:16px}#frontier>.actions #capture{border-left:0;border-radius:99px}
+ .view-tools{bottom:36px}.view-tools button{padding:6px 9px;font-size:11px}
+ .visual .caption b{font-size:24px}}
+</style>
+<script>(()=>{
+/* move scale ladder into side panel */
+const L=$('scaleList'),side=document.querySelector('#scale .side');side.append(L);
+L.querySelectorAll('button').forEach((b,i)=>{let e=document.createElement('span');e.textContent='10^'+scales[i][0];b.append(e)});
+/* zone badge inside caption on small screens */
+const z=document.querySelector('.zone'),cap=document.querySelector('#frontier .caption'),vis=$('view').parentElement;
+const place=()=>{if(innerWidth<=900){if(z.parentElement!==cap)cap.append(z)}else if(z.parentElement!==vis)vis.append(z)};place();addEventListener('resize',place);
+/* nav active section */
+const links=[...document.querySelectorAll('nav a[href^="#"]')];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+links.forEach(a=>{let t=document.querySelector(a.getAttribute('href'));t&&io.observe(t)});
+$('play').textContent=running?'❚❚ Παύση':'▶ Εκκίνηση';const po=$('play').onclick;$('play').onclick=()=>{po();$('play').textContent=running?'❚❚ Παύση':'▶ Εκκίνηση'};
+$('step').textContent='⏭ Βήμα';$('reset').textContent='↺ Reset';$('capture').textContent='＋ Καταγραφή';
+})();</script></body></html>
